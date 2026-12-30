@@ -1251,9 +1251,29 @@
     @media (max-width: 900px) {
       .cast-grid { grid-template-columns: repeat(3, 1fr); }
     }
-    @media (max-width: 560px) {
+    @media (max-width: 600px) {
+      .stage.page-mode .panel-card.is-cast-card.active {
+        justify-content: flex-start;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 8px 4px 16px;
+      }
+      .cast-spread {
+        max-height: none;
+        height: auto;
+        flex-shrink: 0;
+        padding: 14px 12px 16px;
+        margin-top: 2px;
+      }
+      .cast-title {
+        font-size: 24px;
+      }
+      .cast-synopsis {
+        font-size: 14px;
+        line-height: 1.42;
+        margin-bottom: 12px;
+      }
       .cast-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-      .cast-spread { max-height: none; padding: 16px 14px; }
       .cast-kicker { display: none; }
     }
 
@@ -1682,9 +1702,9 @@
           <div class="vol-row">
             <div class="vol-row-head">
               <label for="bgmVolume">Background Music</label>
-              <span id="bgmPct" class="vol-pct">5%</span>
+              <span id="bgmPct" class="vol-pct">10%</span>
             </div>
-            <input id="bgmVolume" type="range" min="0" max="0.35" step="0.01" value="0.05" aria-label="Background music volume">
+            <input id="bgmVolume" type="range" min="0" max="1" step="0.01" value="0.10" aria-label="Background music volume">
           </div>
 
           <div class="vol-row">
@@ -1696,7 +1716,7 @@
           </div>
 
           <div class="vol-mute-row">
-            <span>Music playback</span>
+            <span>Background music</span>
             <button id="bgmToggleBtn" type="button" class="vol-mute-btn">Mute</button>
           </div>
         </div>
@@ -1768,7 +1788,7 @@
   <div id="toast" class="toast no-print hidden">Saved (Lorenzo: 29.5%, 27%)</div>
 
   <!-- Audio players -->
-  <audio id="voicePlayer" preload="none" src="audio/p10_narrator.mp3"></audio>
+  <audio id="voicePlayer" preload="auto"></audio>
   <audio id="bgmPlayer" loop="" preload="none" src="audio/bgm.mp3"></audio>
 
   <script>
@@ -2822,16 +2842,51 @@
       const voicePlayer = document.getElementById("voicePlayer");
       const bgmPlayer = document.getElementById("bgmPlayer");
 
+      // Detect iOS/mobile browsers where <audio>.volume is locked read-only
+      const isVolumeLocked = (() => {
+        try {
+          const t = new Audio();
+          t.volume = 0.42;
+          return Math.abs(t.volume - 0.42) > 0.05;
+        } catch (e) {
+          return false;
+        }
+      })();
+      let bgmPausedForVoice = false;
+
       function applyBgmVolume() {
         const base = Number(bgmVolume.value);
-        // Scale down extra gently so it always feels like soft background music
-        const effective = Math.max(0, Math.min(1, base * (isSpeaking ? 0.35 : 0.7)));
-        bgmPlayer.volume = effective;
-        if (bgmPct) bgmPct.textContent = `${Math.round((base / 0.35) * 100)}%`;
+        const shouldMute = !bgmEnabled || base <= 0.001;
+        // On mobile (iOS Safari), volume=0 is ignored — must set muted=true and pause!
+        bgmPlayer.muted = shouldMute;
+        if (shouldMute) {
+          bgmPlayer.volume = 0;
+          bgmPausedForVoice = false;
+          if (!bgmPlayer.paused) bgmPlayer.pause();
+          if (bgmPct) bgmPct.textContent = `${Math.round(base * 100)}%`;
+          return;
+        }
+
+        if (isVolumeLocked) {
+          // Since OS ignores volume ducking on mobile, pause BGM briefly during dialogue so voices are crystal clear
+          if (isSpeaking) {
+            if (!bgmPlayer.paused) {
+              bgmPausedForVoice = true;
+              bgmPlayer.pause();
+            }
+          } else if (bgmPausedForVoice && bgmEnabled && currentIndex >= 1) {
+            bgmPausedForVoice = false;
+            bgmPlayer.play().catch(() => {});
+          }
+        } else {
+          bgmPlayer.volume = Math.max(0, Math.min(1, base * (isSpeaking ? 0.35 : 1.0)));
+        }
+        if (bgmPct) bgmPct.textContent = `${Math.round(base * 100)}%`;
       }
 
       function applyVoiceVolume() {
         const v = Number(voiceVolume.value);
+        voicePlayer.muted = v <= 0.001;
         voicePlayer.volume = v;
         if (voicePct) voicePct.textContent = `${Math.round(v * 100)}%`;
       }
@@ -3008,14 +3063,23 @@
       }
 
       const preloadedSrcs = new Set();
+      const preloadedAudio = new Set();
       function preloadAhead(fromIdx) {
         [fromIdx, fromIdx + 1, fromIdx + 2, fromIdx - 1].forEach((i) => {
           const p = STORY_PANELS[i];
-          if (!p || !p.image || preloadedSrcs.has(p.image)) return;
-          preloadedSrcs.add(p.image);
-          const im = new Image();
-          im.decoding = "async";
-          im.src = p.image;
+          if (!p) return;
+          if (p.image && !preloadedSrcs.has(p.image)) {
+            preloadedSrcs.add(p.image);
+            const im = new Image();
+            im.decoding = "async";
+            im.src = p.image;
+          }
+          // Silently preload voice MP3s for this panel & upcoming panels so tapping plays instantly!
+          (p.bubbles || []).forEach((b) => {
+            if (!b.audio || preloadedAudio.has(b.audio)) return;
+            preloadedAudio.add(b.audio);
+            fetch(b.audio, { priority: "low" }).catch(() => {});
+          });
         });
       }
 
@@ -3242,7 +3306,11 @@
       });
 
       bgmVolume.addEventListener("input", () => {
+        const base = Number(bgmVolume.value);
         applyBgmVolume();
+        if (base > 0.001 && bgmEnabled && currentIndex >= 1 && bgmPlayer.paused) {
+          bgmPlayer.play().catch(() => {});
+        }
         updateBgmUi();
       });
 
