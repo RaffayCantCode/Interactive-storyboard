@@ -1559,6 +1559,90 @@
         max-width: 52% !important;
       }
     }
+    /* ---------- Clean Volume Dropdown ---------- */
+    .vol-menu-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .vol-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 224px;
+      padding: 12px 14px;
+      background: var(--paper-elev);
+      color: var(--ink);
+      border: 1px solid var(--rule-strong);
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .vol-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .vol-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .vol-pct {
+      font-size: 11px;
+      color: var(--graphite);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vol-row input[type="range"] {
+      width: 100%;
+      height: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .vol-mute-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+
+    .vol-mute-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--rule-strong);
+      border-radius: 5px;
+      padding: 3px 9px;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .vol-mute-btn:hover {
+      background: rgba(128, 122, 114, 0.14);
+    }
+
+    @media print {
+      .vol-popover { display: none !important; }
+    }
   </style>
 </head>
 <body class="page-locked">
@@ -1587,12 +1671,34 @@
 
       <span class="rule-v"></span>
 
-      <button id="bgmToggleBtn" class="icon-btn" title="Toggle music" aria-label="Toggle music">
-        <svg id="bgmIconSvg" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
-      </button>
-      <span class="vol-wrap">
-        <input id="bgmVolume" type="range" min="0" max="1" step="0.01" value="0.12" title="Music volume" aria-label="Music volume">
-      </span>
+      <div class="vol-menu-wrap">
+        <button id="volMenuBtn" class="icon-btn" title="Sound settings" aria-label="Sound settings" aria-expanded="false">
+          <svg id="bgmIconSvg" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+        </button>
+
+        <div id="volPopover" class="vol-popover no-print hidden" role="dialog" aria-label="Volume controls">
+          <div class="vol-row">
+            <div class="vol-row-head">
+              <label for="bgmVolume">Background Music</label>
+              <span id="bgmPct" class="vol-pct">5%</span>
+            </div>
+            <input id="bgmVolume" type="range" min="0" max="0.35" step="0.01" value="0.05" aria-label="Background music volume">
+          </div>
+
+          <div class="vol-row">
+            <div class="vol-row-head">
+              <label for="voiceVolume">Voice Acting</label>
+              <span id="voicePct" class="vol-pct">100%</span>
+            </div>
+            <input id="voiceVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Voice acting volume">
+          </div>
+
+          <div class="vol-mute-row">
+            <span>Music playback</span>
+            <button id="bgmToggleBtn" type="button" class="vol-mute-btn">Mute</button>
+          </div>
+        </div>
+      </div>
 
       <button id="themeToggleBtn" class="icon-btn" title="Switch dark / light mode" aria-label="Switch theme">
         <svg id="themeIconSvg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
@@ -2683,9 +2789,14 @@
       const pager = document.getElementById("pager");
       const prevBtn = document.getElementById("prevBtn");
       const nextBtn = document.getElementById("nextBtn");
+      const volMenuBtn = document.getElementById("volMenuBtn");
+      const volPopover = document.getElementById("volPopover");
       const bgmToggleBtn = document.getElementById("bgmToggleBtn");
       const bgmIconSvg = document.getElementById("bgmIconSvg");
       const bgmVolume = document.getElementById("bgmVolume");
+      const voiceVolume = document.getElementById("voiceVolume");
+      const bgmPct = document.getElementById("bgmPct");
+      const voicePct = document.getElementById("voicePct");
       const pageModeOpt = document.getElementById("pageModeOpt");
       const scrollModeOpt = document.getElementById("scrollModeOpt");
       const themeToggleBtn = document.getElementById("themeToggleBtn");
@@ -2708,13 +2819,22 @@
 
       const voicePlayer = document.getElementById("voicePlayer");
       const bgmPlayer = document.getElementById("bgmPlayer");
-      voicePlayer.volume = 1.0;
 
       function applyBgmVolume() {
         const base = Number(bgmVolume.value);
-        bgmPlayer.volume = isSpeaking ? Math.max(0, base * 0.35) : base;
+        // Scale down extra gently so it always feels like soft background music
+        const effective = Math.max(0, Math.min(1, base * (isSpeaking ? 0.35 : 0.7)));
+        bgmPlayer.volume = effective;
+        if (bgmPct) bgmPct.textContent = `${Math.round((base / 0.35) * 100)}%`;
+      }
+
+      function applyVoiceVolume() {
+        const v = Number(voiceVolume.value);
+        voicePlayer.volume = v;
+        if (voicePct) voicePct.textContent = `${Math.round(v * 100)}%`;
       }
       applyBgmVolume();
+      applyVoiceVolume();
 
       const ICON_VOL_OFF = '<path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
       const ICON_VOL_ON = '<path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
@@ -2799,7 +2919,7 @@
         isSpeaking = true;
         applyBgmVolume();
 
-        voicePlayer.volume = 1.0;
+        voicePlayer.volume = Number(voiceVolume.value);
         voicePlayer.src = bubble.audio;
         voicePlayer.onended = () => {
           el.classList.remove("speaking");
@@ -3034,8 +3154,10 @@
       });
 
       function updateBgmUi() {
-        bgmIconSvg.innerHTML = bgmEnabled ? ICON_VOL_ON : ICON_VOL_OFF;
-        bgmToggleBtn.classList.toggle("active", bgmEnabled);
+        const muted = !bgmEnabled || Number(bgmVolume.value) === 0;
+        bgmIconSvg.innerHTML = muted ? ICON_VOL_OFF : ICON_VOL_ON;
+        volMenuBtn.classList.toggle("active", !muted);
+        bgmToggleBtn.textContent = bgmEnabled ? "Mute" : "Unmute";
       }
 
       function tryStartBgm() {
@@ -3048,7 +3170,6 @@
         bgmPlayer.play().then(() => {
           updateBgmUi();
         }).catch(() => {
-          // Browser blocked autoplay until first click/key — unlock smoothly
           const unlock = () => {
             if (bgmEnabled && bgmPlayer.paused) {
               applyBgmVolume();
@@ -3062,6 +3183,27 @@
         });
       }
 
+      function toggleVolPopover(forceOpen) {
+        const show = forceOpen !== undefined ? forceOpen : volPopover.classList.contains("hidden");
+        volPopover.classList.toggle("hidden", !show);
+        volMenuBtn.setAttribute("aria-expanded", String(show));
+      }
+
+      volMenuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleVolPopover();
+      });
+
+      volPopover.addEventListener("click", (e) => e.stopPropagation());
+
+      document.addEventListener("click", () => {
+        if (!volPopover.classList.contains("hidden")) toggleVolPopover(false);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !volPopover.classList.contains("hidden")) toggleVolPopover(false);
+      });
+
       bgmToggleBtn.addEventListener("click", () => {
         bgmEnabled = !bgmEnabled;
         updateBgmUi();
@@ -3074,6 +3216,11 @@
 
       bgmVolume.addEventListener("input", () => {
         applyBgmVolume();
+        updateBgmUi();
+      });
+
+      voiceVolume.addEventListener("input", () => {
+        applyVoiceVolume();
       });
 
       updateBgmUi();
