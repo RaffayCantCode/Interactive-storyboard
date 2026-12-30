@@ -45,7 +45,6 @@
     html, body {
       margin: 0;
       padding: 0;
-      height: 100%;
     }
 
     body {
@@ -66,11 +65,12 @@
       overflow: hidden;
     }
 
-    /* ---------- Minimal Editorial Top Bar ---------- */
+    /* ---------- Minimal Editorial Top Bar (always pinned to viewport) ---------- */
     .topbar {
-      position: sticky;
+      position: fixed;
       top: 0;
-      flex: 0 0 auto;
+      left: 0;
+      right: 0;
       height: var(--topbar-h);
       z-index: 60;
       display: grid;
@@ -290,7 +290,7 @@
     .stage.page-mode {
       justify-content: center;
       overflow: hidden;
-      padding: 18px 28px;
+      padding: calc(var(--topbar-h) + 18px) 28px 18px;
     }
 
     .stage.page-mode .panel-card { display: none; }
@@ -311,7 +311,7 @@
     .stage:not(.page-mode) {
       max-width: 1040px;
       margin: 0 auto;
-      padding: 28px 24px 64px;
+      padding: calc(var(--topbar-h) + 28px) 24px 64px;
       gap: 44px;
     }
 
