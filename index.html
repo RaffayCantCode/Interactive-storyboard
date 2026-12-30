@@ -1,0 +1,3196 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Boy Who Had No Rune</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=Inter:wght@400;500;600&amp;family=MedievalSharp&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Default: Refined Matte Ink Dark Mode */
+      --paper-bg: #161514;
+      --paper-elev: #1f1d1b;
+      --ink: #ebe6dc;
+      --ink-soft: #b8b0a3;
+      --graphite: #8a8275;
+      --rule: rgba(235, 230, 220, 0.11);
+      --rule-strong: rgba(235, 230, 220, 0.22);
+      --accent: #6c8ea8;
+      --accent-tint: rgba(108, 142, 168, 0.18);
+      --bubble-bg: #fcfaf5;
+      --bubble-ink: #1b1917;
+      --bubble-speaker: #6e675d;
+      --font-serif: 'EB Garamond', Georgia, serif;
+      --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-comic: 'MedievalSharp', Georgia, serif;
+      --topbar-h: 54px;
+      --pager-h: 48px;
+    }
+
+    body.light-mode {
+      --paper-bg: #f4f1ea;
+      --paper-elev: #faf8f3;
+      --ink: #1b1917;
+      --ink-soft: #4a453e;
+      --graphite: #767067;
+      --rule: rgba(27, 25, 23, 0.13);
+      --rule-strong: rgba(27, 25, 23, 0.24);
+      --accent: #3b5368;
+      --accent-tint: rgba(59, 83, 104, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+    }
+
+    body {
+      background: var(--paper-bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.page-locked {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* ---------- Minimal Editorial Top Bar ---------- */
+    .topbar {
+      flex: 0 0 auto;
+      height: var(--topbar-h);
+      z-index: 50;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding: 0 24px;
+      background: var(--paper-bg);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .brand {
+      justify-self: start;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .panel-current-title {
+      justify-self: center;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 16px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 40vw;
+    }
+
+    .controls {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      min-width: 32px;
+      padding: 0 8px;
+      background: transparent;
+      color: var(--ink-soft);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      color: var(--ink);
+      background: rgba(128, 122, 114, 0.14);
+    }
+
+    .icon-btn.active {
+      color: var(--accent);
+      background: var(--accent-tint);
+      border-color: rgba(108, 142, 168, 0.3);
+    }
+
+    /* Prominent segmented Page / Scroll switcher */
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 7px;
+      background: var(--paper-elev);
+      border: 1px solid var(--rule-strong);
+      gap: 2px;
+    }
+
+    .mode-opt {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-opt svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      fill: none;
+    }
+
+    .mode-opt.active {
+      background: var(--ink);
+      color: var(--paper-bg);
+    }
+
+    .mode-opt:not(.active):hover {
+      color: var(--ink);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .rule-v {
+      width: 1px;
+      height: 16px;
+      background: var(--rule);
+      margin: 0 6px;
+    }
+
+    .vol-wrap {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 4px 0 0;
+    }
+
+    #bgmVolume {
+      width: 52px;
+      height: 2px;
+      accent-color: var(--slate);
+      cursor: pointer;
+      opacity: 0.7;
+    }
+
+    #bgmVolume:hover { opacity: 1; }
+
+    /* ---------- Edit Banner ---------- */
+    .edit-banner {
+      flex: 0 0 auto;
+      background: var(--paper-elev);
+      border-bottom: 1px solid var(--rule-strong);
+      color: var(--ink);
+      padding: 7px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .text-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--rule-strong);
+      border-radius: 5px;
+      padding: 5px 11px;
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .text-btn:hover { background: rgba(128, 122, 114, 0.12); }
+
+    .text-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .text-btn.primary:hover { filter: brightness(1.08); }
+
+    .hidden { display: none !important; }
+
+    /* ---------- Stage ---------- */
+    .stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Page mode: ALWAYS fits full panel inside viewport with zero scroll */
+    .stage.page-mode {
+      justify-content: center;
+      overflow: hidden;
+      padding: 18px 28px;
+    }
+
+    .stage.page-mode .panel-card { display: none; }
+
+    .stage.page-mode .panel-card.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .stage.page-mode .scroll-panel-title { display: none; }
+
+    /* Scroll mode */
+    .stage:not(.page-mode) {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      gap: 44px;
+    }
+
+    .stage:not(.page-mode) .panel-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .scroll-panel-title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 16px;
+      color: var(--ink-soft);
+      align-self: flex-start;
+    }
+
+    .stage:not(.page-mode) .panel-fs-wrap {
+      width: 100%;
+    }
+
+    /* Fullscreen wrapper keeps exact 16:9 alignment for artwork + bubbles */
+    .panel-fs-wrap {
+      width: min(100%, calc((100dvh - var(--topbar-h) - var(--pager-h) - 38px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .panel-fs-wrap:fullscreen,
+    .panel-fs-wrap:-webkit-full-screen {
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      max-height: 100vh !important;
+      aspect-ratio: auto !important;
+      background: #0e0d0c;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .panel-fs-wrap:fullscreen .panel-frame,
+    .panel-fs-wrap:-webkit-full-screen .panel-frame {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border: none;
+      box-shadow: none;
+    }
+
+    /* Crisp framed comic panel scaled smoothly to viewport */
+    .panel-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 16 / 9;
+      background: #ffffff;
+      border: 1.5px solid rgba(235, 230, 220, 0.22);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
+      overflow: hidden;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    body.light-mode .panel-frame {
+      border-color: #1b1917;
+      box-shadow: 0 12px 34px rgba(27, 25, 23, 0.09), 0 2px 6px rgba(27, 25, 23, 0.05);
+    }
+
+    /* Subtle bottom-right fullscreen button */
+    .fs-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 20;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(22, 21, 20, 0.68);
+      color: #f4f1ea;
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      opacity: 0.72;
+      transition: opacity 0.16s ease, background 0.16s ease, transform 0.12s ease;
+    }
+
+    .fs-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .fs-btn:hover {
+      opacity: 1;
+      background: rgba(22, 21, 20, 0.9);
+      transform: scale(1.06);
+    }
+
+    @media print {
+      .fs-btn { display: none !important; }
+      .panel-fs-wrap { width: 100% !important; }
+    }
+
+    .panel-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.6s ease;
+    }
+
+    .panel-frame.grayscale .panel-art {
+      filter: grayscale(100%) contrast(1.04);
+    }
+
+    .panel-frame.color-revealed .panel-art {
+      filter: none;
+    }
+
+    .panel-art-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--paper-elev);
+      color: var(--ink-soft);
+      text-align: center;
+      padding: 20px;
+      gap: 6px;
+    }
+
+    .panel-art-fallback strong {
+      font-family: var(--font-serif);
+      font-size: clamp(16px, 2vw, 24px);
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .panel-art-fallback span {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: var(--graphite);
+    }
+
+    /* ---------- Simple Tailless Ink Dialogue Boxes & Narration ---------- */
+    .bubble {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      max-width: 32%;
+      min-width: 110px;
+      background: #ffffff;
+      color: #141210;
+      border: 2px solid #141210;
+      border-radius: 4px;
+      padding: clamp(8px, 0.8vw, 13px) clamp(12px, 1.15vw, 18px);
+      font-family: var(--font-comic);
+      font-size: clamp(10.5px, 1.15vw, 17px);
+      line-height: 1.26;
+      letter-spacing: 0.01em;
+      /* Subtle double-hairline storybook inset frame */
+      box-shadow: inset 0 0 0 2.5px #ffffff, inset 0 0 0 3.5px rgba(20, 18, 16, 0.24);
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.2s ease,
+                  border-color 0.2s ease,
+                  background-color 0.2s ease;
+      z-index: 5;
+      text-align: center;
+    }
+
+    /* Subtle unique notched ink ticks at top-left & bottom-right corners */
+    .bubble::before,
+    .bubble::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border: 2px solid #141210;
+      pointer-events: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .bubble::before {
+      top: -4px;
+      left: -4px;
+      border-right: none;
+      border-bottom: none;
+    }
+
+    .bubble::after {
+      bottom: -4px;
+      right: -4px;
+      border-left: none;
+      border-top: none;
+    }
+
+    /* Narration caption box (warm parchment tint, squared, italic, clean inset frame) */
+    .bubble.narration {
+      border-radius: 2px;
+      max-width: 48%;
+      min-width: 140px;
+      background: #faf7ef;
+      border: 2px solid #141210;
+      padding: clamp(8px, 0.75vw, 12px) clamp(12px, 1.2vw, 19px);
+      box-shadow: inset 0 0 0 2.5px #faf7ef, inset 0 0 0 3.5px rgba(20, 18, 16, 0.32);
+      font-style: italic;
+      text-align: left;
+    }
+
+    .bubble.narration::before,
+    .bubble.narration::after {
+      display: none;
+    }
+
+    /* Speaker tag is hidden at rest & in print — reveals smoothly on hover/speaking */
+    .bubble-speaker {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translate(-50%, 3px);
+      background: #1b1917;
+      color: #f4f1ea;
+      font-size: clamp(7.5px, 0.58vw, 9.5px);
+      font-family: var(--font-ui);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    /* Tactile interactive hover state on web */
+    .bubble:hover {
+      transform: translate(-50%, -53%) scale(1.04);
+      background: #fffdf7;
+      border-color: var(--accent);
+      box-shadow:
+        inset 0 0 0 2.5px #fffdf7,
+        inset 0 0 0 3.5px rgba(108, 142, 168, 0.38),
+        0 0 0 4px rgba(108, 142, 168, 0.2),
+        0 10px 22px rgba(20, 18, 16, 0.16);
+      z-index: 10;
+    }
+
+    .bubble:hover::before,
+    .bubble:hover::after {
+      border-color: var(--accent);
+    }
+
+    .bubble.narration:hover {
+      box-shadow:
+        inset 0 0 0 2.5px #fffdf7,
+        inset 0 0 0 3.5px rgba(108, 142, 168, 0.42),
+        0 0 0 4px rgba(108, 142, 168, 0.2),
+        0 8px 18px rgba(20, 18, 16, 0.14);
+    }
+
+    .bubble:hover .bubble-speaker,
+    .bubble.speaking .bubble-speaker {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .bubble:active {
+      transform: translate(-50%, -50%) scale(1.0);
+    }
+
+    .bubble.speaking {
+      border-color: var(--accent);
+      background: #f5f9fc;
+      z-index: 10;
+      animation: speakPulse 1.3s ease-in-out infinite;
+    }
+
+    .bubble.speaking::before,
+    .bubble.speaking::after {
+      border-color: var(--accent);
+    }
+
+    @keyframes speakPulse {
+      0%, 100% {
+        box-shadow:
+          inset 0 0 0 2.5px #f5f9fc,
+          inset 0 0 0 3.5px rgba(108, 142, 168, 0.4),
+          0 0 0 3px rgba(108, 142, 168, 0.28),
+          0 8px 18px rgba(20, 18, 16, 0.14);
+      }
+      50% {
+        box-shadow:
+          inset 0 0 0 2.5px #f5f9fc,
+          inset 0 0 0 3.5px rgba(108, 142, 168, 0.4),
+          0 0 0 8px rgba(108, 142, 168, 0.12),
+          0 8px 18px rgba(20, 18, 16, 0.14);
+      }
+    }
+
+    .edit-active .bubble {
+      cursor: grab;
+      border-style: dashed;
+      border-color: var(--accent);
+    }
+
+    @media print {
+      .bubble-speaker { display: none !important; }
+      .bubble {
+        box-shadow: inset 0 0 0 2.5px #fff, inset 0 0 0 3.5px rgba(0, 0, 0, 0.26) !important;
+        border-color: #000 !important;
+        background: #fff !important;
+      }
+      .bubble::before,
+      .bubble::after { border-color: #000 !important; }
+      .bubble.narration {
+        background: #faf7ef !important;
+        box-shadow: inset 0 0 0 2.5px #faf7ef, inset 0 0 0 3.5px rgba(0, 0, 0, 0.32) !important;
+      }
+    }
+
+    .edit-active .bubble:active { cursor: grabbing; }
+
+    /* ---------- Minimal Editorial Bottom Bar ---------- */
+    .pager {
+      position: relative;
+      flex: 0 0 auto;
+      height: var(--pager-h);
+      z-index: 40;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 24px;
+      background: var(--paper-bg);
+      border-top: 1px solid var(--rule);
+    }
+
+    /* Razor-thin reading progress line along top edge of footer */
+    .progress-track {
+      position: absolute;
+      top: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: var(--accent);
+      transition: width 0.28s ease;
+    }
+
+    .pager-left { justify-self: start; }
+    .pager-right { justify-self: end; }
+
+    .folio {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+
+    .folio strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--pager-h) + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: var(--paper-elev);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 12px;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(27, 25, 23, 0.25);
+    }
+
+    /* ---------- Responsive (Tablet & Mobile) ---------- */
+    @media (max-width: 820px) {
+      .topbar {
+        grid-template-columns: 1fr auto;
+        padding: 0 12px;
+        gap: 8px;
+      }
+      .panel-current-title { display: none; }
+      .brand-title { font-size: 15.5px; }
+      .btn-label { display: none; }
+      .vol-wrap { display: none; }
+      .rule-v { margin: 0 2px; }
+      .stage.page-mode { padding: 10px 10px; }
+      .pager { padding: 0 12px; }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --topbar-h: 52px;
+        --pager-h: 52px;
+      }
+      .brand-title {
+        font-size: 14px;
+        max-width: 44vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .mode-opt {
+        height: 28px;
+        padding: 0 8px;
+        font-size: 11px;
+      }
+      .mode-opt svg { display: none; }
+      .icon-btn {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 6px;
+      }
+      .stage.page-mode {
+        padding: 8px 6px;
+      }
+      .stage:not(.page-mode) {
+        padding: 16px 8px 48px;
+        gap: 24px;
+      }
+      .panel-fs-wrap {
+        width: 100%;
+      }
+      .bubble {
+        max-width: 38%;
+        min-width: 72px;
+        padding: 4px 7px;
+        font-size: clamp(7.5px, 2.25vw, 12px);
+        line-height: 1.2;
+        border-width: 1.5px;
+        box-shadow: inset 0 0 0 1.5px #fff, inset 0 0 0 2px rgba(20, 18, 16, 0.24);
+      }
+      .bubble::before,
+      .bubble::after {
+        width: 5px;
+        height: 5px;
+        border-width: 1.5px;
+      }
+      .bubble.narration {
+        max-width: 62%;
+        min-width: 100px;
+        padding: 4px 8px;
+      }
+      .bubble-speaker {
+        font-size: 7px;
+        padding: 1px 5px;
+        top: -9px;
+      }
+      .fs-btn {
+        width: 28px;
+        height: 28px;
+        right: 6px;
+        bottom: 6px;
+      }
+      .pager .icon-btn span {
+        font-size: 12px;
+      }
+      .folio {
+        font-size: 14px;
+      }
+    }
+
+    /* Cover pages stay full color and feel like a real printed book cover */
+    .panel-frame.is-cover {
+      cursor: pointer;
+    }
+    .panel-frame.is-cover .panel-art {
+      filter: none !important;
+    }
+
+    /* ---------- Print Booklet (A4 Landscape, panels only: Front Cover -> Back Cover) ---------- */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+
+      html, body, body.page-locked {
+        height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+        color: #000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print,
+      .scroll-panel-title,
+      .stage.page-mode .scroll-panel-title,
+      .fs-btn,
+      .bubble-speaker {
+        display: none !important;
+      }
+
+      .stage,
+      .stage.page-mode {
+        display: block !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+
+      .panel-card,
+      .stage.page-mode .panel-card {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        height: calc(100vh - 2mm) !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .panel-card:last-child,
+      .stage.page-mode .panel-card:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .panel-fs-wrap {
+        width: 100% !important;
+        height: auto !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        aspect-ratio: 16 / 9 !important;
+        margin: auto !important;
+      }
+
+      .panel-frame {
+        width: 100% !important;
+        height: 100% !important;
+        border: 2px solid #000 !important;
+        box-shadow: none !important;
+      }
+
+      .panel-frame.is-cover {
+        border: none !important;
+      }
+
+      .panel-frame.grayscale .panel-art { filter: none !important; }
+
+      .bubble {
+        box-shadow: none !important;
+        border-color: #000 !important;
+        background: #fff !important;
+        color: #000 !important;
+        animation: none !important;
+      }
+
+      .bubble.narration { background: #f7f4ec !important; }
+    }
+    /* ---------- Ultra-Slim Shot & Camera Line ---------- */
+    .shot-meta {
+      width: min(100%, calc((100dvh - var(--topbar-h) - var(--pager-h) - 56px) * 16 / 9));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 6px;
+      padding: 0;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      color: var(--graphite);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stage:not(.page-mode) .shot-meta {
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    .meta-tag {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .meta-print-only {
+      display: none;
+    }
+
+    .meta-key {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--graphite);
+      opacity: 0.78;
+    }
+
+    .meta-val {
+      color: var(--ink-soft);
+    }
+
+    .panel-fs-wrap {
+      width: min(100%, calc((100dvh - var(--topbar-h) - var(--pager-h) - 56px) * 16 / 9));
+    }
+
+    /* ---------- Editorial Synopsis & Characters Page ---------- */
+    .synopsis-sheet {
+      width: min(100%, 960px);
+      max-height: calc(100dvh - var(--topbar-h) - var(--pager-h) - 28px);
+      overflow-y: auto;
+      background: var(--paper-elev);
+      color: var(--ink);
+      border: 1px solid var(--rule-strong);
+      border-radius: 6px;
+      padding: clamp(22px, 3vw, 42px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.22);
+    }
+
+    .stage:not(.page-mode) .synopsis-sheet {
+      max-height: none;
+    }
+
+    .synopsis-kicker {
+      font-family: var(--font-ui);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .synopsis-title {
+      margin: 0 0 14px;
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 500;
+      line-height: 1.15;
+    }
+
+    .synopsis-lead {
+      margin: 0 0 22px;
+      font-family: var(--font-serif);
+      font-size: clamp(14.5px, 1.35vw, 17.5px);
+      line-height: 1.58;
+      color: var(--ink-soft);
+      border-left: 2px solid var(--accent);
+      padding-left: 16px;
+    }
+
+    .synopsis-subhead {
+      margin: 0 0 12px;
+      font-family: var(--font-ui);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--graphite);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .char-card {
+      border: 1px solid var(--rule);
+      border-radius: 5px;
+      padding: 12px 14px;
+      background: rgba(128, 122, 114, 0.04);
+    }
+
+    .char-name {
+      margin: 0 0 3px;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .char-age {
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .char-desc {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-soft);
+    }
+
+    .print-only-meta {
+      display: none;
+    }
+
+    @media print {
+      .meta-print-only { display: none !important; }
+
+      .shot-meta {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        white-space: normal !important;
+        max-height: none !important;
+        margin-top: 3mm !important;
+        padding: 1.5mm 2mm !important;
+        border: none !important;
+        background: transparent !important;
+        color: #222 !important;
+        font-size: 9pt !important;
+        gap: 8mm !important;
+      }
+
+      .meta-key { color: #444 !important; font-size: 7.5pt !important; }
+      .meta-val { color: #111 !important; }
+
+      .panel-card,
+      .stage.page-mode .panel-card {
+        flex-direction: column !important;
+        height: calc(100vh - 2mm) !important;
+        justify-content: center !important;
+      }
+
+      .panel-fs-wrap {
+        width: 100% !important;
+        max-height: calc(100vh - 30mm) !important;
+      }
+
+      .synopsis-sheet {
+        max-height: none !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        border: 1.5px solid #000 !important;
+        background: #fff !important;
+        color: #000 !important;
+        overflow: visible !important;
+      }
+
+      .synopsis-lead,
+      .char-desc { color: #222 !important; }
+      .char-card { border-color: #bbb !important; background: #fff !important; }
+      .synopsis-kicker, .char-age { color: #3b5368 !important; }
+    }
+
+    @media (max-width: 600px) {
+      .shot-meta {
+        width: 100%;
+        font-size: 10px;
+        gap: 4px 10px;
+      }
+      .char-hotspot::after { display: none; }
+      .synopsis-sheet {
+        padding: 18px 16px;
+        max-height: none;
+      }
+    }
+    /* ---------- Upgraded Characters Spread (Real Artwork Portraits) ---------- */
+    .cast-spread {
+      width: min(100%, 1040px);
+      max-height: calc(100dvh - var(--topbar-h) - var(--pager-h) - 24px);
+      overflow-y: auto;
+      padding: clamp(18px, 2.6vw, 34px) clamp(16px, 2.6vw, 34px);
+      background: var(--paper-elev);
+      border: 1px solid var(--rule-strong);
+      border-radius: 6px;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.28);
+    }
+
+    .stage:not(.page-mode) .cast-spread {
+      max-height: none;
+    }
+
+    .cast-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+
+    .cast-synopsis {
+      margin: 0 0 16px;
+      font-family: var(--font-serif);
+      font-size: clamp(15.5px, 1.45vw, 19px);
+      font-weight: 500;
+      line-height: 1.48;
+      color: var(--ink);
+      max-width: none;
+    }
+
+    .cast-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .cast-kicker {
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .cast-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .cast-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper-bg);
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .cast-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .cast-portrait {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 3.05;
+      background-color: #ffffff;
+      border-bottom: 1.5px solid var(--ink);
+      overflow: hidden;
+    }
+
+    .cast-portrait img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%) contrast(1.06);
+      transform-origin: center;
+      display: block;
+    }
+
+    .cast-num {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      background: #161514;
+      color: #f4f1ea;
+      font-family: var(--font-serif);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 7px;
+      letter-spacing: 0.08em;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .cast-body {
+      padding: 10px 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cast-name {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .cast-role {
+      font-family: var(--font-ui);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .cast-desc {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: var(--ink-soft);
+    }
+
+    @media (max-width: 900px) {
+      .cast-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .cast-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .cast-spread { max-height: none; padding: 16px 14px; }
+      .cast-kicker { display: none; }
+    }
+
+        /* ---------- Quick-Jump Thumbnail Filmstrip Drawer ---------- */
+    .jump-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(10, 9, 8, 0.52);
+      backdrop-filter: blur(3px);
+      display: flex;
+      justify-content: flex-end;
+      padding: 0;
+    }
+
+    .jump-dialog {
+      width: min(86vw, 290px);
+      height: 100vh;
+      height: 100dvh;
+      max-height: none;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper-bg);
+      color: var(--ink);
+      border-left: 1px solid var(--rule-strong);
+      border-radius: 0;
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .jump-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .jump-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .jump-grid {
+      flex: 1 1 auto;
+      padding: 12px 14px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .thumb-item {
+      appearance: none;
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 1.5px solid var(--rule-strong);
+      border-radius: 4px;
+      background: #ffffff;
+      cursor: pointer;
+      overflow: hidden;
+      flex-shrink: 0;
+      aspect-ratio: 16 / 9;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .thumb-item:hover {
+      border-color: var(--accent);
+      transform: scale(1.015);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .thumb-item.active {
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 0 0 3px rgba(108, 142, 168, 0.28);
+    }
+
+    .thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-img.bw {
+      filter: grayscale(100%) contrast(1.04);
+    }
+
+    .thumb-cast-placeholder {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      background: var(--paper-elev);
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .thumb-num {
+      position: absolute;
+      bottom: 5px;
+      left: 5px;
+      background: rgba(22, 21, 20, 0.84);
+      color: #f4f1ea;
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: 3px;
+      line-height: 1.2;
+      pointer-events: none;
+    }
+
+    .thumb-item.active .thumb-num {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    @media print {
+      .jump-backdrop { display: none !important; }
+      .cast-spread {
+        max-height: none !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        border: 1.5px solid #000 !important;
+        background: #fff !important;
+        color: #000 !important;
+        padding: 8mm !important;
+      }
+      .cast-card {
+        border-color: #222 !important;
+        background: #fff !important;
+      }
+      .cast-name { color: #000 !important; }
+      .cast-desc { color: #222 !important; }
+      .cast-role { color: #3b5368 !important; }
+      .cast-portrait { border-bottom-color: #000 !important; }
+    }
+    .folio-btn {
+      appearance: none;
+      background: transparent !important;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 4px 12px;
+      color: var(--ink-soft);
+      font-family: var(--font-serif);
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .folio-btn strong {
+      color: var(--ink);
+    }
+
+    .folio-btn:hover {
+      background: rgba(128, 122, 114, 0.16) !important;
+      border-color: var(--rule-strong);
+      color: var(--ink);
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      /* Front Cover & Back Cover fill the entire A4 landscape sheet with ZERO cropping & matching parchment edges */
+      .panel-card.is-cover-card,
+      .stage.page-mode .panel-card.is-cover-card {
+        width: 100vw !important;
+        height: 100vh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #f2e2c6 !important;
+      }
+
+      .panel-card.is-cover-card .panel-fs-wrap {
+        width: 100% !important;
+        height: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        aspect-ratio: auto !important;
+        background: #f2e2c6 !important;
+      }
+
+      .panel-card.is-cover-card .panel-frame {
+        width: 100% !important;
+        height: 100% !important;
+        aspect-ratio: auto !important;
+        border: none !important;
+        background: #f2e2c6 !important;
+      }
+
+      .panel-card.is-cover-card .panel-art {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain !important;
+      }
+
+      /* Characters spread ALWAYS fills the entire A4 landscape sheet crisply */
+      .panel-card.is-cast-card,
+      .stage.page-mode .panel-card.is-cast-card {
+        padding: 3mm !important;
+        width: 100% !important;
+        height: calc(100vh - 2mm) !important;
+        display: flex !important;
+        align-items: stretch !important;
+        justify-content: stretch !important;
+      }
+
+      .cast-spread {
+        max-height: none !important;
+        width: 100% !important;
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        padding: 7mm 8mm !important;
+        border: 2px solid #000 !important;
+        background: #fff !important;
+        overflow: visible !important;
+      }
+
+      .cast-header {
+        flex: 0 0 auto !important;
+        padding-bottom: 3mm !important;
+        margin-bottom: 3.5mm !important;
+        border-bottom: 1.5px solid #000 !important;
+      }
+
+      .cast-title {
+        color: #000 !important;
+        font-size: 28pt !important;
+        font-weight: 600 !important;
+      }
+
+      .cast-kicker {
+        color: #2f4b63 !important;
+        font-size: 8.5pt !important;
+      }
+
+      .cast-synopsis {
+        flex: 0 0 auto !important;
+        font-size: 13.5pt !important;
+        font-weight: 500 !important;
+        line-height: 1.42 !important;
+        margin: 0 0 6mm !important;
+        color: #111 !important;
+        max-width: none !important;
+      }
+
+      .cast-grid {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 5mm !important;
+      }
+
+      .cast-card {
+        height: 100% !important;
+        border: 1.5px solid #000 !important;
+        background: #fff !important;
+      }
+
+      .cast-portrait {
+        flex: 1 1 auto !important;
+        aspect-ratio: auto !important;
+        min-height: 0 !important;
+        border-bottom: 1.5px solid #000 !important;
+      }
+
+      .cast-body {
+        flex: 0 0 auto !important;
+        padding: 3.5mm 3.5mm 4mm !important;
+      }
+
+      .cast-name { color: #000 !important; font-size: 14pt !important; }
+      .cast-role { color: #2f4b63 !important; font-size: 7pt !important; margin-bottom: 1.5mm !important; }
+      .cast-desc { color: #1f1f1f !important; font-size: 8.5pt !important; line-height: 1.35 !important; }
+
+      /* Crisp, easily readable dialogue & narration text when printed */
+      .bubble {
+        font-size: 13pt !important;
+        line-height: 1.28 !important;
+        padding: 2.8mm 4.2mm !important;
+        max-width: 36% !important;
+        border-width: 1.8px !important;
+      }
+
+      .bubble.narration {
+        font-size: 12.5pt !important;
+        padding: 2.8mm 4.5mm !important;
+        max-width: 52% !important;
+      }
+    }
+  </style>
+</head>
+<body class="page-locked">
+  <!-- Minimal Editorial Top Bar -->
+  <header class="topbar no-print">
+    <div class="brand">
+      <h1 class="brand-title">The Boy Who Had No Rune</h1>
+    </div>
+
+    <div id="topPanelTitle" class="panel-current-title">Back Cover</div>
+
+    <nav class="controls" aria-label="Reader controls">
+      <div class="mode-switch" role="group" aria-label="Reading mode">
+        <button id="pageModeOpt" class="mode-opt active" title="One panel per screen">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"></rect></svg>
+          <span>Page</span>
+        </button>
+        <button id="scrollModeOpt" class="mode-opt" title="Continuous vertical scroll">
+          <svg viewBox="0 0 24 24">
+            <rect x="4" y="3" width="16" height="7" rx="1"></rect>
+            <rect x="4" y="14" width="16" height="7" rx="1"></rect>
+          </svg>
+          <span>Scroll</span>
+        </button>
+      </div>
+
+      <span class="rule-v"></span>
+
+      <button id="bgmToggleBtn" class="icon-btn" title="Toggle music" aria-label="Toggle music">
+        <svg id="bgmIconSvg" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+      </button>
+      <span class="vol-wrap">
+        <input id="bgmVolume" type="range" min="0" max="1" step="0.01" value="0.12" title="Music volume" aria-label="Music volume">
+      </span>
+
+      <button id="themeToggleBtn" class="icon-btn" title="Switch dark / light mode" aria-label="Switch theme">
+        <svg id="themeIconSvg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      </button>
+
+      <span class="rule-v"></span>
+
+      <button id="jumpBtn" class="icon-btn" title="Jump to any panel" aria-label="Jump to panel">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+        <span class="btn-label">Panels</span>
+      </button>
+
+      <span class="rule-v"></span>
+
+      <button id="printBtn" class="icon-btn" title="Print booklet (Front Cover to Back Cover)" aria-label="Print booklet">
+        <svg viewBox="0 0 24 24">
+          <path d="M6 9V2h12v7"></path>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        <span class="btn-label">Print</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Stage -->
+  <main id="stage" class="stage page-mode"></main>
+
+  <!-- Minimal Editorial Footer -->
+  <footer id="pager" class="pager no-print">
+    <div class="progress-track"><div id="progressFill" class="progress-fill" style="width: 100%;"></div></div>
+
+    <button id="prevBtn" class="icon-btn pager-left" aria-label="Previous panel">
+      <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
+      <span>Previous</span>
+    </button>
+
+    <button id="pageIndicator" type="button" class="folio folio-btn" title="Jump to any panel"><strong>Cover</strong></button>
+
+    <button id="nextBtn" class="icon-btn pager-right" aria-label="Next panel" disabled="">
+      <span>Next</span>
+      <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"></path></svg>
+    </button>
+  </footer>
+
+  <!-- Panel Quick-Jump Drawer -->
+  <div id="jumpBackdrop" class="jump-backdrop no-print hidden" role="dialog" aria-modal="true" aria-label="Jump to panel">
+    <div class="jump-dialog">
+      <div class="jump-head">
+        <h2 class="jump-title">Panels</h2>
+        <button id="jumpCloseBtn" type="button" class="icon-btn" aria-label="Close panel picker">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="jumpGrid" class="jump-grid"></div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast no-print hidden">Saved (Lorenzo: 29.5%, 27%)</div>
+
+  <!-- Audio players -->
+  <audio id="voicePlayer" preload="none" src="audio/p10_narrator.mp3"></audio>
+  <audio id="bgmPlayer" loop="" preload="none" src="audio/bgm.mp3"></audio>
+
+  <script>
+    // ============================================================
+    // THE BOY WHO HAD NO RUNE — Panels 1 to 10 Data
+    // ============================================================
+    const STORY_PANELS = [
+      {
+        "id": 0,
+        "title": "Front Cover",
+        "isCover": true,
+        "image": "panels/cover_front.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": []
+      },
+      {
+        "id": "characters",
+        "title": "Characters",
+        "isSynopsis": true,
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [],
+        "characters": [
+          {
+            "name": "Lorenzo",
+            "meta": "Age 13 → 21",
+            "desc": "Sincere, determined, and relentless. Trains with a greatsword in a kingdom ruled by Runes."
+          },
+          {
+            "name": "Alexander",
+            "meta": "Age 15 → 23",
+            "desc": "A ward from the South and Lorenzo's closest friend. Calm, watchful, and strategic."
+          },
+          {
+            "name": "Lyra",
+            "meta": "Age 22",
+            "desc": "Direct, sharp, and observant — a skilled member of the border mission squad."
+          },
+          {
+            "name": "Kaelen",
+            "meta": "Age 39",
+            "desc": "An experienced, practical veteran who keeps the younger fighters steady."
+          },
+          {
+            "name": "Border Captain",
+            "meta": "Western Border",
+            "desc": "The formidable commander standing in Lorenzo's way at the Western border."
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "title": "Panel 01 — The Northern Kingdom",
+        "shot": "Wide Shot (WS)",
+        "camera": "Slight high angle; establishing view",
+        "action": "Snowy mountains rise behind the compact medieval city with the castle centered under an open winter sky.",
+        "sfx": "Cold wind, distant bell",
+        "transition": "Fade in from black.",
+        "image": "panels/panel01.png",
+        "colorImage": "panels/panel01_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p01_narrator",
+            "type": "narration",
+            "speaker": "Narrator",
+            "text": "In the Northern Kingdom, a Rune can decide how the world sees you.",
+            "audio": "audio/p01_narrator.mp3",
+            "x": 30,
+            "y": 13.8,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Panel 02 — Magic in Everyday Life",
+        "shot": "Medium-Wide Shot (MWS)",
+        "camera": "Eye-level; side view of the street",
+        "action": "A blacksmith works at the anvil, a baker tends the oven with flame, and children conjure tiny sparks.",
+        "sfx": "Hammer on metal, oven crackle, magic spark",
+        "transition": "Cut from town to ceremony hall.",
+        "image": "panels/panel02.png",
+        "colorImage": "panels/panel02_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p02_blacksmith",
+            "type": "dialogue",
+            "speaker": "Blacksmith",
+            "text": "Hold the tongs steady!",
+            "audio": "audio/p02_blacksmith.mp3",
+            "x": 27,
+            "y": 27.4,
+            "tail": "left",
+            "hotspot": {
+              "x": 8,
+              "y": 31,
+              "w": 16,
+              "h": 52
+            }
+          },
+          {
+            "id": "p02_baker",
+            "type": "dialogue",
+            "speaker": "Baker",
+            "text": "Just a little flame.",
+            "audio": "audio/p02_baker.mp3",
+            "x": 57.5,
+            "y": 28.5,
+            "tail": "center",
+            "hotspot": {
+              "x": 50,
+              "y": 34,
+              "w": 12,
+              "h": 38
+            }
+          },
+          {
+            "id": "p02_child",
+            "type": "dialogue",
+            "speaker": "Child",
+            "text": "Look! I can do it!",
+            "audio": "audio/p02_child.mp3",
+            "x": 81.2,
+            "y": 40.3,
+            "tail": "left",
+            "hotspot": {
+              "x": 72,
+              "y": 46,
+              "w": 12,
+              "h": 35
+            }
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Panel 03 — The Rune Ceremony",
+        "shot": "Wide Shot (WS)",
+        "camera": "Eye-level; straight-on interior view",
+        "action": "Inside the stone hall, children gather around the central Rune stone as the Keeper gestures forward.",
+        "sfx": "Quiet crowd murmur, footsteps, room echo",
+        "transition": "Cut closer to the first child.",
+        "image": "panels/panel03.png",
+        "colorImage": "panels/panel03_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p03_keeper",
+            "type": "dialogue",
+            "speaker": "Ceremony Keeper",
+            "text": "One at a time. Place your hand on the stone.",
+            "audio": "audio/p03_keeper.mp3",
+            "x": 82.7,
+            "y": 26.9,
+            "tail": "center",
+            "hotspot": {
+              "x": 65,
+              "y": 37,
+              "w": 16,
+              "h": 50
+            }
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Panel 04 — A Rune Awakens",
+        "shot": "Medium Shot (MS)",
+        "camera": "Eye-level; front three-quarter view",
+        "action": "The first child touches the stone and a Rune lights brightly as two children clap happily behind him.",
+        "sfx": "Soft magical chime, a few claps",
+        "transition": "Cut to the other children.",
+        "image": "panels/panel04.png",
+        "colorImage": "panels/panel04_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p04_child",
+            "type": "dialogue",
+            "speaker": "Child",
+            "text": "It worked!",
+            "audio": "audio/p04_child.mp3",
+            "x": 36.8,
+            "y": 23.3,
+            "tail": "left",
+            "hotspot": {
+              "x": 18,
+              "y": 30,
+              "w": 31,
+              "h": 66
+            }
+          },
+          {
+            "id": "p04_keeper",
+            "type": "dialogue",
+            "speaker": "Ceremony Keeper",
+            "text": "Your Rune has awakened.",
+            "audio": "audio/p04_keeper.mp3",
+            "x": 74.4,
+            "y": 15.7,
+            "tail": "right",
+            "hotspot": {
+              "x": 61,
+              "y": 24,
+              "w": 35,
+              "h": 74
+            }
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Panel 05 — Different Runes",
+        "shot": "Medium-Wide Shot (MWS)",
+        "camera": "Eye-level; front group view",
+        "action": "Three children proudly compare the distinct Rune symbols glowing on their arms as the Keeper watches.",
+        "sfx": "Two or three gentle magical chimes",
+        "transition": "Cut to Lorenzo approaching.",
+        "image": "panels/panel05.png",
+        "colorImage": "panels/panel05_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p05_child1",
+            "type": "dialogue",
+            "speaker": "Child 1",
+            "text": "Mine looks different!",
+            "audio": "audio/p05_child1.mp3",
+            "x": 45.2,
+            "y": 64.4,
+            "tail": "left",
+            "hotspot": {
+              "x": 16,
+              "y": 23,
+              "w": 29,
+              "h": 75
+            }
+          },
+          {
+            "id": "p05_keeper",
+            "type": "dialogue",
+            "speaker": "Ceremony Keeper",
+            "text": "Every Rune has its own mark.",
+            "audio": "audio/p05_keeper.mp3",
+            "x": 56.9,
+            "y": 12.6,
+            "tail": "right",
+            "hotspot": {
+              "x": 68,
+              "y": 8,
+              "w": 27,
+              "h": 90
+            }
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Panel 06 — Lorenzo Approaches",
+        "shot": "Medium Shot (MS)",
+        "camera": "Eye-level; front two-shot",
+        "action": "Young Lorenzo (13) approaches the Rune stone with Alexander (15) standing reassuringly beside him.",
+        "sfx": "Crowd murmur fades, two small footsteps",
+        "transition": "Cut in toward Lorenzo and the stone.",
+        "image": "panels/panel06.png",
+        "colorImage": "panels/panel06_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p06_lorenzo",
+            "type": "dialogue",
+            "speaker": "Lorenzo",
+            "text": "What if the stone stays dark?",
+            "audio": "audio/p06_lorenzo.mp3",
+            "x": 29.5,
+            "y": 27,
+            "tail": "left"
+          },
+          {
+            "id": "p06_alexander",
+            "type": "dialogue",
+            "speaker": "Alexander",
+            "text": "Then I will be right here.",
+            "audio": "audio/p06_alexander.mp3",
+            "x": 83.9,
+            "y": 39.8,
+            "tail": "right"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Panel 07 — The Test",
+        "shot": "Medium Close-Up (MCU)",
+        "camera": "Eye-level; side three-quarter view",
+        "action": "Lorenzo presses his palm against the stone while the Keeper watches. The stone remains completely unlit.",
+        "sfx": "Hand touching stone, faint room hum (no chime)",
+        "transition": "Cut to the unlit stone.",
+        "image": "panels/panel07.png",
+        "colorImage": "panels/panel07_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p07_keeper",
+            "type": "dialogue",
+            "speaker": "Ceremony Keeper",
+            "text": "Go ahead, Lorenzo.",
+            "audio": "audio/p07_keeper.mp3",
+            "x": 55.5,
+            "y": 14.3,
+            "tail": "right"
+          },
+          {
+            "id": "p07_lorenzo",
+            "type": "dialogue",
+            "speaker": "Lorenzo",
+            "text": "Please... just once.",
+            "audio": "audio/p07_lorenzo.mp3",
+            "x": 88.1,
+            "y": 42.2,
+            "tail": "left"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Panel 08 — Nothing Happens",
+        "shot": "Close-Up (CU)",
+        "camera": "Eye-level; insert shot",
+        "action": "The dark Rune stone shows no light, symbol, or glow beneath Lorenzo's hand as the Keeper observes.",
+        "sfx": "Room ambience drops almost completely silent",
+        "transition": "Cut to Lorenzo's reaction.",
+        "image": "panels/panel08.png",
+        "colorImage": "panels/panel08_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p08_narrator",
+            "type": "narration",
+            "speaker": "Narrator",
+            "text": "The stone stayed dark.",
+            "audio": "audio/p08_narrator.mp3",
+            "x": 11.1,
+            "y": 14.9,
+            "tail": "none"
+          },
+          {
+            "id": "p08_lorenzo",
+            "type": "dialogue",
+            "speaker": "Lorenzo",
+            "text": "Why did it not answer?",
+            "audio": "audio/p08_lorenzo.mp3",
+            "x": 78.6,
+            "y": 41.1,
+            "tail": "left"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Panel 09 — A Friend Stays",
+        "shot": "Medium Shot (MS)",
+        "camera": "Eye-level; front view",
+        "action": "Children whisper behind them as Lorenzo lowers his head; Alexander holds him close and stays by his side.",
+        "sfx": "Quiet whispers, footsteps",
+        "transition": "Dissolve into the eight-year time jump.",
+        "image": "panels/panel09.png",
+        "colorImage": "panels/panel09_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p09_children",
+            "type": "dialogue",
+            "speaker": "Children",
+            "text": "No Rune? Nothing at all?",
+            "audio": "audio/p09_children.mp3",
+            "x": 81.5,
+            "y": 65.7,
+            "tail": "center"
+          },
+          {
+            "id": "p09_alexander",
+            "type": "dialogue",
+            "speaker": "Alexander",
+            "text": "Come on. You do not need them.",
+            "audio": "audio/p09_alexander.mp3",
+            "x": 71.1,
+            "y": 16.7,
+            "tail": "left"
+          },
+          {
+            "id": "p09_lorenzo",
+            "type": "dialogue",
+            "speaker": "Lorenzo",
+            "text": "I wanted one.",
+            "audio": "audio/p09_lorenzo.mp3",
+            "x": 20.8,
+            "y": 34.7,
+            "tail": "right"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Panel 10 — Years of Trial",
+        "shot": "Low-Angle Medium Shot",
+        "camera": "Low-angle tracking shot, Dutch tilt",
+        "action": "Adult Lorenzo (21) trains relentlessly atop wooden posts in the frozen mountains with his greatsword.",
+        "sfx": "Bitter wind, heavy slice of iron, frost-shattered breath",
+        "transition": "Cut to Lorenzo's training sequence.",
+        "image": "panels/panel10.png",
+        "colorImage": "panels/panel10_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p10_narrator",
+            "type": "narration",
+            "speaker": "Narrator",
+            "text": "Years of relentless, brutal trial in the frozen heights... forging a weapon out of a boy who had nothing.",
+            "audio": "audio/p10_narrator.mp3",
+            "x": 25.2,
+            "y": 86.6,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "title": "Panel 11 — Training Without a Rune",
+        "shot": "Medium-Wide Shot (MWS)",
+        "camera": "Eye-level; side view",
+        "image": "panels/panel11.png",
+        "colorImage": "panels/panel11_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p11_lorenzo",
+            "type": "dialogue",
+            "speaker": "Lorenzo",
+            "text": "What the—?!",
+            "audio": "audio/p11_lorenzo.mp3",
+            "x": 24.3,
+            "y": 35.4,
+            "tail": "none"
+          },
+          {
+            "id": "p11_soldier",
+            "type": "dialogue",
+            "speaker": "Soldier",
+            "text": "Heads up, Rune-less!",
+            "audio": "audio/p11_soldier.mp3",
+            "x": 86.7,
+            "y": 13,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "title": "Panel 12 — Other Soldiers Use Magic",
+        "shot": "Wide Shot (WS)",
+        "camera": "Eye-level; simple front view",
+        "image": "panels/panel12.png",
+        "colorImage": "panels/panel12_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p12_lorenzo",
+            "type": "dialogue",
+            "speaker": "Lorenzo",
+            "text": "They make it look easy.",
+            "audio": "audio/p12_lorenzo.mp3",
+            "x": 12.2,
+            "y": 13.8,
+            "tail": "none"
+          },
+          {
+            "id": "p12_soldier",
+            "type": "dialogue",
+            "speaker": "Soldier",
+            "text": "Watch this!",
+            "audio": "audio/p12_soldier.mp3",
+            "x": 68.5,
+            "y": 24.8,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "title": "Panel 13 — The Sparring Match",
+        "shot": "Medium-Wide Shot (MWS)",
+        "camera": "Eye-level; side view",
+        "image": "panels/panel13.png",
+        "colorImage": "panels/panel13_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p13_lorenzo",
+            "type": "dialogue",
+            "speaker": "Lorenzo",
+            "text": "Ready.",
+            "audio": "audio/p13_lorenzo.mp3",
+            "x": 17.8,
+            "y": 17.6,
+            "tail": "none"
+          },
+          {
+            "id": "p13_soldier",
+            "type": "dialogue",
+            "speaker": "Soldier",
+            "text": "Ready?",
+            "audio": "audio/p13_soldier.mp3",
+            "x": 82.5,
+            "y": 17.6,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "title": "Panel 14 — Skill Over Magic",
+        "shot": "Medium-Wide Shot (MWS)",
+        "camera": "Eye-level; side view",
+        "image": "panels/panel14.png",
+        "colorImage": "panels/panel14_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p14_soldier",
+            "type": "dialogue",
+            "speaker": "Soldier",
+            "text": "How did you do that?",
+            "audio": "audio/p14_soldier.mp3",
+            "x": 24,
+            "y": 26.3,
+            "tail": "none"
+          },
+          {
+            "id": "p14_lorenzo",
+            "type": "dialogue",
+            "speaker": "Lorenzo",
+            "text": "You left your guard open.",
+            "audio": "audio/p14_lorenzo.mp3",
+            "x": 85.8,
+            "y": 22.3,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "title": "Panel 15 — Alexander Watches",
+        "shot": "Medium Close-Up (MCU)",
+        "camera": "Eye-level; front three-quarter view",
+        "image": "panels/panel15.png",
+        "colorImage": "panels/panel15_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p15_alexander",
+            "type": "dialogue",
+            "speaker": "Alexander",
+            "text": "He keeps getting back up. People underestimate that.",
+            "audio": "audio/p15_alexander.mp3",
+            "x": 89.4,
+            "y": 22.4,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "title": "Panel 16 — The Western Border Mission",
+        "shot": "Medium Shot (MS)",
+        "camera": "Eye-level; front two-shot",
+        "image": "panels/panel16.png",
+        "colorImage": "panels/panel16_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p16_lorenzo",
+            "type": "dialogue",
+            "speaker": "Lorenzo",
+            "text": "You chose for both of us?",
+            "audio": "audio/p16_lorenzo.mp3",
+            "x": 16.6,
+            "y": 24.8,
+            "tail": "none"
+          },
+          {
+            "id": "p16_alexander_1",
+            "type": "dialogue",
+            "speaker": "Alexander",
+            "text": "I put your name forward for a mission to the Western border.",
+            "audio": "audio/p16_alexander_1.mp3",
+            "x": 86.9,
+            "y": 30.2,
+            "tail": "none"
+          },
+          {
+            "id": "p16_alexander_2",
+            "type": "dialogue",
+            "speaker": "Alexander",
+            "text": "I knew you would come if I asked.",
+            "audio": "audio/p16_alexander_2.mp3",
+            "x": 75.5,
+            "y": 59.7,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "title": "Panel 17 — The Squad",
+        "shot": "Medium-Wide Group Shot (MWS)",
+        "camera": "Eye-level; straight-on group view",
+        "image": "panels/panel17.png",
+        "colorImage": "panels/panel17_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p17_lyra",
+            "type": "dialogue",
+            "speaker": "Lyra",
+            "text": "Do you two ever make a decision separately?",
+            "audio": "audio/p17_lyra.mp3",
+            "x": 16.2,
+            "y": 20.2,
+            "tail": "none"
+          },
+          {
+            "id": "p17_lorenzo",
+            "type": "dialogue",
+            "speaker": "Lorenzo",
+            "text": "We are ready.",
+            "audio": "audio/p17_lorenzo.mp3",
+            "x": 52.6,
+            "y": 10.7,
+            "tail": "none"
+          },
+          {
+            "id": "p17_kaelen",
+            "type": "dialogue",
+            "speaker": "Kaelen",
+            "text": "Save the talking for the road.",
+            "audio": "audio/p17_kaelen.mp3",
+            "x": 88.7,
+            "y": 23.5,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "title": "Panel 18 — Setting Out",
+        "shot": "Wide Shot (WS)",
+        "camera": "Eye-level; view toward the fortress gate",
+        "image": "panels/panel18.png",
+        "colorImage": "panels/panel18_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p18_lorenzo",
+            "type": "dialogue",
+            "speaker": "Lorenzo",
+            "text": "Together.",
+            "audio": "audio/p18_lorenzo.mp3",
+            "x": 28.7,
+            "y": 19.2,
+            "tail": "none"
+          },
+          {
+            "id": "p18_alexander",
+            "type": "dialogue",
+            "speaker": "Alexander",
+            "text": "We will manage.",
+            "audio": "audio/p18_alexander.mp3",
+            "x": 47.9,
+            "y": 18.8,
+            "tail": "none"
+          },
+          {
+            "id": "p18_kaelen",
+            "type": "dialogue",
+            "speaker": "Kaelen",
+            "text": "Stay together. We do not know what waits beyond the border.",
+            "audio": "audio/p18_kaelen.mp3",
+            "x": 76.7,
+            "y": 15.1,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "title": "Panel 19 — The Captain Appears",
+        "shot": "Medium-Wide Shot (MWS)",
+        "camera": "Eye-level; front three-quarter view",
+        "image": "panels/panel19.png",
+        "colorImage": "panels/panel19_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p19_captain",
+            "type": "dialogue",
+            "speaker": "Border Captain",
+            "text": "The Northern squad? That is all they sent?",
+            "audio": "audio/p19_captain.mp3",
+            "x": 19.1,
+            "y": 52,
+            "tail": "none"
+          },
+          {
+            "id": "p19_kaelen",
+            "type": "dialogue",
+            "speaker": "Kaelen",
+            "text": "We are here under orders.",
+            "audio": "audio/p19_kaelen.mp3",
+            "x": 76.2,
+            "y": 17.7,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "title": "Panel 20 — The Rune-less Soldier",
+        "shot": "Medium Close-Up (MCU)",
+        "camera": "Eye-level; over-the-shoulder view",
+        "image": "panels/panel20.png",
+        "colorImage": "panels/panel20_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p20_captain_1",
+            "type": "dialogue",
+            "speaker": "Border Captain",
+            "text": "And this is the Rune-less soldier?",
+            "audio": "audio/p20_captain_1.mp3",
+            "x": 44,
+            "y": 63.5,
+            "tail": "none"
+          },
+          {
+            "id": "p20_lorenzo",
+            "type": "dialogue",
+            "speaker": "Lorenzo",
+            "text": "My name is Lorenzo.",
+            "audio": "audio/p20_lorenzo.mp3",
+            "x": 79.9,
+            "y": 70.9,
+            "tail": "none"
+          },
+          {
+            "id": "p20_captain_2",
+            "type": "dialogue",
+            "speaker": "Border Captain",
+            "text": "Then show me what that name is worth.",
+            "audio": "audio/p20_captain_2.mp3",
+            "x": 44,
+            "y": 83.1,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "title": "Panel 21 — The Rune of Will",
+        "shot": "Medium Shot (MS)",
+        "camera": "Eye-level; side three-quarter view",
+        "isColor": true,
+        "image": "panels/panel21.png",
+        "colorImage": "panels/panel21.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p21_captain",
+            "type": "dialogue",
+            "speaker": "Border Captain",
+            "text": "The Rune of Will answers to me.",
+            "audio": "audio/p21_captain.mp3",
+            "x": 80.6,
+            "y": 18,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 22,
+        "title": "Panel 22 — First Clash",
+        "shot": "Medium-Wide Shot (MWS)",
+        "camera": "Eye-level; multi-panel action sequence",
+        "image": "panels/panel22.png",
+        "colorImage": "panels/panel22_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": []
+      },
+      {
+        "id": 23,
+        "title": "Panel 23 — Lorenzo Gets Back Up",
+        "shot": "Medium-Wide Shot (MWS)",
+        "camera": "Eye-level; multi-panel action sequence",
+        "image": "panels/panel23.png",
+        "colorImage": "panels/panel23_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": []
+      },
+      {
+        "id": 24,
+        "title": "Panel 24 — The Captain Counters",
+        "shot": "Medium-Wide Shot (MWS)",
+        "camera": "Eye-level; multi-panel counter sequence",
+        "isColor": true,
+        "image": "panels/panel24.png",
+        "colorImage": "panels/panel24.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p24_captain",
+            "type": "dialogue",
+            "speaker": "Border Captain",
+            "text": "You cannot win with steel alone.",
+            "audio": "audio/p24_captain.mp3",
+            "x": 48.8,
+            "y": 52.9,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 25,
+        "title": "Panel 25 — The Final Strike",
+        "shot": "Medium-Wide Two-Shot (MWS)",
+        "camera": "Eye-level; multi-panel strike sequence",
+        "image": "panels/panel25.png",
+        "colorImage": "panels/panel25_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": []
+      },
+      {
+        "id": 26,
+        "title": "Panel 26 — The Battlefield Falls Silent",
+        "shot": "Wide Shot (WS)",
+        "camera": "Eye-level; wide side view",
+        "image": "panels/panel26.png",
+        "colorImage": "panels/panel26_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p26_narrator",
+            "type": "narration",
+            "speaker": "Narrator",
+            "text": "For one moment, the battlefield fell silent.",
+            "audio": "audio/p26_narrator.mp3",
+            "x": 48.6,
+            "y": 56.1,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 27,
+        "title": "Panel 27 — The Rune Awakens",
+        "shot": "Close-Up (CU)",
+        "camera": "Eye-level; close insert on Lorenzo's arm",
+        "image": "panels/panel27.png",
+        "colorImage": "panels/panel27_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p27_narrator",
+            "type": "narration",
+            "speaker": "Narrator",
+            "text": "Then — something inside Lorenzo answered.",
+            "audio": "audio/p27_narrator.mp3",
+            "x": 48.8,
+            "y": 53.2,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 28,
+        "title": "Panel 28 — The Captain Is Defeated",
+        "shot": "Medium-Wide Shot (MWS)",
+        "camera": "Eye-level; multi-panel decisive blow",
+        "image": "panels/panel28.png",
+        "colorImage": "panels/panel28_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p28_lorenzo",
+            "type": "dialogue",
+            "speaker": "Lorenzo",
+            "text": "I can still stand.",
+            "audio": "audio/p28_lorenzo.mp3",
+            "x": 56.7,
+            "y": 35.8,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 29,
+        "title": "Panel 29 — The Rune Is Absorbed",
+        "shot": "Close-Up (CU)",
+        "camera": "Eye-level; aftermath insert",
+        "image": "panels/panel29.png",
+        "colorImage": "panels/panel29_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p29_narrator",
+            "type": "narration",
+            "speaker": "Narrator",
+            "text": "The duel was over. The Captain's power had passed into Lorenzo's arm.",
+            "audio": "audio/p29_narrator.mp3",
+            "x": 30,
+            "y": 66.6,
+            "tail": "none"
+          },
+          {
+            "id": "p29_lorenzo",
+            "type": "dialogue",
+            "speaker": "Lorenzo",
+            "text": "This power... why did it come to me?",
+            "audio": "audio/p29_lorenzo.mp3",
+            "x": 81.8,
+            "y": 42,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 30,
+        "title": "Panel 30 — A Secret Revealed",
+        "shot": "Medium-Wide Shot (MWS)",
+        "camera": "Eye-level; rear three-quarter view",
+        "image": "panels/panel30.png",
+        "colorImage": "panels/panel30_color.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": [
+          {
+            "id": "p30_narrator",
+            "type": "narration",
+            "speaker": "Narrator",
+            "text": "Alexander smiled — as if he had been waiting for this all along.",
+            "audio": "audio/p30_narrator.mp3",
+            "x": 81.6,
+            "y": 17.6,
+            "tail": "none"
+          },
+          {
+            "id": "p30_alexander",
+            "type": "narration",
+            "speaker": "Alexander",
+            "text": "Forgive me, old friend. There is no turning back.",
+            "audio": "audio/p30_alexander.mp3",
+            "x": 20.9,
+            "y": 84.4,
+            "tail": "none"
+          }
+        ]
+      },
+      {
+        "id": 31,
+        "title": "Back Cover",
+        "isCover": true,
+        "image": "panels/cover_back.png",
+        "bgm": "audio/bgm.mp3",
+        "bubbles": []
+      }
+    ];
+
+    (() => {
+      let currentIndex = 0;
+      let scrollMode = false;
+      let editMode = false;
+      let bgmEnabled = true;
+      let isSpeaking = false;
+      let currentBgmSrc = "";
+      let activeBubbleEl = null;
+
+      const STORAGE_POS_KEY = "bwhnr_bubble_positions_v2";
+      const STORAGE_THEME_KEY = "bwhnr_theme_v1";
+
+      // Restore any auto-saved bubble positions
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_POS_KEY) || "null");
+        if (saved && typeof saved === "object") {
+          STORY_PANELS.forEach((p) => {
+            (p.bubbles || []).forEach((b) => {
+              if (saved[b.id]) {
+                b.x = saved[b.id].x;
+                b.y = saved[b.id].y;
+              }
+            });
+          });
+        }
+      } catch (e) {}
+
+      function savePositionsToLocal() {
+        try {
+          const map = {};
+          STORY_PANELS.forEach((p) => {
+            (p.bubbles || []).forEach((b) => {
+              map[b.id] = { x: b.x, y: b.y };
+            });
+          });
+          localStorage.setItem(STORAGE_POS_KEY, JSON.stringify(map));
+        } catch (e) {}
+      }
+
+      const stage = document.getElementById("stage");
+      const topPanelTitle = document.getElementById("topPanelTitle");
+      const pageIndicator = document.getElementById("pageIndicator");
+      const progressFill = document.getElementById("progressFill");
+      const pager = document.getElementById("pager");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const bgmToggleBtn = document.getElementById("bgmToggleBtn");
+      const bgmIconSvg = document.getElementById("bgmIconSvg");
+      const bgmVolume = document.getElementById("bgmVolume");
+      const pageModeOpt = document.getElementById("pageModeOpt");
+      const scrollModeOpt = document.getElementById("scrollModeOpt");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const themeIconSvg = document.getElementById("themeIconSvg");
+      
+      
+      
+      
+      
+      const printBtn = document.getElementById("printBtn");
+      const toast = document.getElementById("toast");
+
+      if (printBtn) {
+        printBtn.addEventListener("click", () => {
+          setEditMode(false);
+          stopSpeaking();
+          window.print();
+        });
+      }
+
+      const voicePlayer = document.getElementById("voicePlayer");
+      const bgmPlayer = document.getElementById("bgmPlayer");
+      voicePlayer.volume = 1.0;
+
+      function applyBgmVolume() {
+        const base = Number(bgmVolume.value);
+        bgmPlayer.volume = isSpeaking ? Math.max(0, base * 0.35) : base;
+      }
+      applyBgmVolume();
+
+      const ICON_VOL_OFF = '<path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+      const ICON_VOL_ON = '<path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+      const ICON_FS_ENTER = '<path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>';
+      const ICON_FS_EXIT = '<path d="M8 3v3a2 2 0 0 1-2 2H3"></path><path d="M21 8h-3a2 2 0 0 1-2-2V3"></path><path d="M3 16h3a2 2 0 0 1 2 2v3"></path><path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>';
+
+      document.addEventListener("fullscreenchange", () => {
+        const fsEl = document.fullscreenElement;
+        document.querySelectorAll(".fs-btn").forEach((btn) => {
+          const isThisFs = fsEl && btn.closest(".panel-fs-wrap") === fsEl;
+          btn.querySelector("svg").innerHTML = isThisFs ? ICON_FS_EXIT : ICON_FS_ENTER;
+          btn.title = isThisFs ? "Exit fullscreen" : "View fullscreen";
+          btn.setAttribute("aria-label", btn.title);
+        });
+      });
+      const ICON_SUN = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
+      const ICON_MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+
+      function applyTheme(mode) {
+        const isLight = mode === "light";
+        document.body.classList.toggle("light-mode", isLight);
+        themeIconSvg.innerHTML = isLight ? ICON_MOON : ICON_SUN;
+        try { localStorage.setItem(STORAGE_THEME_KEY, mode); } catch (e) {}
+      }
+      applyTheme((() => { try { return localStorage.getItem(STORAGE_THEME_KEY) || "dark"; } catch (e) { return "dark"; } })());
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove("hidden");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.add("hidden"), 2500);
+      }
+
+      function stopSpeaking() {
+        voicePlayer.pause();
+        voicePlayer.currentTime = 0;
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        if (activeBubbleEl) {
+          activeBubbleEl.classList.remove("speaking");
+          activeBubbleEl = null;
+        }
+        isSpeaking = false;
+        applyBgmVolume();
+      }
+
+      function speakFallbackTTS(bubble, el) {
+        if (!("speechSynthesis" in window)) {
+          el.classList.remove("speaking");
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(bubble.text);
+        const voiceHints = {
+          "Narrator": { rate: 0.9, pitch: 0.85 },
+          "Lorenzo": { rate: 1.0, pitch: 1.05 },
+          "Alexander": { rate: 0.95, pitch: 0.92 },
+          "Ceremony Keeper": { rate: 0.88, pitch: 0.78 },
+          "Blacksmith": { rate: 0.95, pitch: 0.72 },
+          "Baker": { rate: 1.0, pitch: 1.1 },
+          "Child": { rate: 1.1, pitch: 1.38 },
+          "Child 1": { rate: 1.12, pitch: 1.35 },
+          "Children": { rate: 1.08, pitch: 1.32 }
+        };
+        const hint = voiceHints[bubble.speaker] || { rate: 1.0, pitch: 1.0 };
+        utter.rate = hint.rate;
+        utter.pitch = hint.pitch;
+        utter.onend = () => {
+          if (activeBubbleEl === el) {
+            el.classList.remove("speaking");
+            activeBubbleEl = null;
+          }
+          isSpeaking = false;
+          applyBgmVolume();
+        };
+        window.speechSynthesis.speak(utter);
+      }
+
+      function playBubbleAudio(bubble, el) {
+        if (editMode) return;
+        stopSpeaking();
+        activeBubbleEl = el;
+        el.classList.add("speaking");
+        isSpeaking = true;
+        applyBgmVolume();
+
+        voicePlayer.volume = 1.0;
+        voicePlayer.src = bubble.audio;
+        voicePlayer.onended = () => {
+          el.classList.remove("speaking");
+          if (activeBubbleEl === el) activeBubbleEl = null;
+          isSpeaking = false;
+          applyBgmVolume();
+        };
+        voicePlayer.onerror = () => speakFallbackTTS(bubble, el);
+        voicePlayer.play().catch(() => speakFallbackTTS(bubble, el));
+      }
+
+      function syncBgmForPanel(panel) {
+        if (!panel || !panel.bgm || currentBgmSrc === panel.bgm) return;
+        currentBgmSrc = panel.bgm;
+        bgmPlayer.src = panel.bgm;
+        if (bgmEnabled) bgmPlayer.play().catch(() => {});
+      }
+
+      function togglePanelColor(frame, img, panel) {
+        const revealing = !frame.classList.contains("color-revealed");
+        frame.classList.toggle("color-revealed", revealing);
+        frame.classList.toggle("grayscale", !revealing);
+
+        if (revealing && panel.colorImage) {
+          const test = new Image();
+          test.onload = () => { img.src = panel.colorImage; };
+          test.src = panel.colorImage;
+        } else if (!revealing) {
+          img.src = panel.image;
+        }
+      }
+
+      function enableDrag(el, frame, bubble) {
+        let dragging = false;
+        el.addEventListener("pointerdown", (e) => {
+          if (!editMode) return;
+          dragging = true;
+          el.setPointerCapture(e.pointerId);
+        });
+        el.addEventListener("pointermove", (e) => {
+          if (!dragging || !editMode) return;
+          const rect = frame.getBoundingClientRect();
+          const x = Math.max(4, Math.min(96, ((e.clientX - rect.left) / rect.width) * 100));
+          const y = Math.max(6, Math.min(94, ((e.clientY - rect.top) / rect.height) * 100));
+          bubble.x = Math.round(x * 10) / 10;
+          bubble.y = Math.round(y * 10) / 10;
+          el.style.left = `${bubble.x}%`;
+          el.style.top = `${bubble.y}%`;
+        });
+        el.addEventListener("pointerup", () => {
+          if (!dragging) return;
+          dragging = false;
+          savePositionsToLocal();
+          showToast(`Saved (${bubble.speaker}: ${bubble.x}%, ${bubble.y}%)`);
+        });
+      }
+
+      const STORY_COUNT = STORY_PANELS.filter((p) => !p.isCover && !p.isSynopsis).length;
+
+      function updatePager() {
+        const p = STORY_PANELS[currentIndex];
+        topPanelTitle.textContent = p ? p.title : "";
+        if (p && p.isCover) {
+          pageIndicator.innerHTML = `<strong>${p.id === 0 ? "Cover" : "Back Cover"}</strong>`;
+        } else if (p && p.isSynopsis) {
+          pageIndicator.innerHTML = `<strong>Characters</strong>`;
+        } else {
+          pageIndicator.innerHTML = `<strong>${p.id}</strong> / ${STORY_COUNT}`;
+        }
+        progressFill.style.width = `${((currentIndex + 1) / STORY_PANELS.length) * 100}%`;
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === STORY_PANELS.length - 1;
+        nextBtn.querySelector("span").textContent = currentIndex === 0 ? "Begin" : "Next";
+      }
+
+      function goToPanel(idx) {
+        stopSpeaking();
+        currentIndex = Math.max(0, Math.min(STORY_PANELS.length - 1, idx));
+        document.querySelectorAll(".panel-card").forEach((c, i) => {
+          c.classList.toggle("active", i === currentIndex);
+        });
+        updatePager();
+        syncBgmForPanel(STORY_PANELS[currentIndex]);
+        // Start background soundtrack once the reader flips past the Front Cover
+        if (currentIndex >= 1 && bgmEnabled && bgmPlayer.paused) {
+          tryStartBgm();
+        }
+      }
+
+      function renderPanels() {
+        stage.innerHTML = "";
+
+        STORY_PANELS.forEach((panel, idx) => {
+          const card = document.createElement("section");
+          card.className = "panel-card" + (idx === currentIndex ? " active" : "") + (panel.isCover ? " is-cover-card" : "") + (panel.isSynopsis ? " is-cast-card" : ""); card.dataset.panelIdx = idx;
+
+          // Upgraded Characters Cast Spread with real cropped artwork portraits
+          if (panel.isSynopsis) {
+            const castData = [
+              { num: "I", name: "Lorenzo", role: "Age 13 → 21 · Protagonist", desc: "Sincere and relentless. Trains with a greatsword in a kingdom ruled by Runes.", img: "panels/cast_lorenzo.png" },
+              { num: "II", name: "Alexander", role: "Age 15 → 23 · Best Friend", desc: "A calm, watchful ward from the South who always stays at Lorenzo's side.", img: "panels/cast_alexander.png" },
+              { num: "III", name: "Ceremony Keeper", role: "Rune Stone Guide", desc: "Leads the kingdom's awakening ceremony and witnesses Lorenzo's silent test.", img: "panels/cast_keeper.png" },
+              { num: "IV", name: "Border Captain", role: "Western Border Commander", desc: "Wields the Rune of Will and stands in the Northern squad's path.", img: "panels/cast_captain.png" }
+            ];
+            const sheet = document.createElement("div");
+            sheet.className = "cast-spread";
+            const cardsHtml = castData.map((ch) => `
+              <article class="cast-card">
+                <div class="cast-portrait">
+                  <img src="${ch.img}" alt="${ch.name}" style="object-position:center top;">
+                  <span class="cast-num">${ch.num}</span>
+                </div>
+                <div class="cast-body">
+                  <h3 class="cast-name">${ch.name}</h3>
+                  <div class="cast-role">${ch.role}</div>
+                  <p class="cast-desc">${ch.desc}</p>
+                </div>
+              </article>
+            `).join("");
+            sheet.innerHTML = `
+              <div class="cast-header">
+                <h2 class="cast-title">Characters</h2>
+                <span class="cast-kicker">The Boy Who Had No Rune</span>
+              </div>
+              <p class="cast-synopsis">In the frozen Northern Kingdom, a child's Rune decides their place in the world. When young Lorenzo's hand fails to awaken the stone, he chooses years of relentless steel and grit — until a mission to the Western border tests what a Rune-less soldier is truly worth.</p>
+              <div class="cast-grid">${cardsHtml}</div>
+            `;
+            card.appendChild(sheet);
+            stage.appendChild(card);
+            return;
+          }
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "scroll-panel-title";
+          titleEl.textContent = panel.title;
+          card.appendChild(titleEl);
+
+          const fsWrap = document.createElement("div");
+          fsWrap.className = "panel-fs-wrap";
+
+          const frame = document.createElement("div");
+          frame.className = panel.isCover ? "panel-frame is-cover" : (panel.isColor ? "panel-frame color-revealed" : "panel-frame grayscale");
+
+          const fallback = document.createElement("div");
+          fallback.className = "panel-art-fallback";
+          fallback.innerHTML = `
+            <strong>${panel.title}</strong>
+            <span>${panel.image}</span>
+          `;
+
+          const img = document.createElement("img");
+          img.className = "panel-art";
+          img.src = panel.image;
+          img.alt = panel.title;
+          img.onload = () => fallback.classList.add("hidden");
+          img.onerror = () => { img.style.display = "none"; };
+
+          frame.addEventListener("click", (e) => {
+            if (editMode || e.target.closest(".bubble") || e.target.closest(".fs-btn")) return;
+            if (panel.isCover) {
+              if (panel.id === 0) goToPanel(1);
+              return;
+            }
+            togglePanelColor(frame, img, panel);
+          });
+
+          frame.appendChild(fallback);
+          frame.appendChild(img);
+
+          (panel.bubbles || []).forEach((bubble) => {
+            const b = document.createElement("div");
+            b.className = `bubble ${bubble.type === "narration" ? "narration" : ""} tail-${bubble.tail || "center"}`;
+            b.style.left = `${bubble.x}%`;
+            b.style.top = `${bubble.y}%`;
+            b.innerHTML = `
+              <span class="bubble-speaker">${bubble.speaker}</span>
+              <span class="bubble-text">${bubble.text}</span>
+            `;
+            b.addEventListener("click", (e) => {
+              e.stopPropagation();
+              playBubbleAudio(bubble, b);
+            });
+            enableDrag(b, frame, bubble);
+            frame.appendChild(b);
+          });
+
+          // Bottom-right fullscreen button
+          const fsBtn = document.createElement("button");
+          fsBtn.type = "button";
+          fsBtn.className = "fs-btn no-print";
+          fsBtn.title = "View fullscreen";
+          fsBtn.setAttribute("aria-label", "View fullscreen");
+          fsBtn.innerHTML = `<svg viewBox="0 0 24 24">${ICON_FS_ENTER}</svg>`;
+          fsBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (document.fullscreenElement === fsWrap) {
+              document.exitFullscreen().catch(() => {});
+            } else {
+              (fsWrap.requestFullscreen || fsWrap.webkitRequestFullscreen).call(fsWrap).catch(() => {});
+            }
+          });
+          frame.appendChild(fsBtn);
+
+          fsWrap.appendChild(frame);
+          card.appendChild(fsWrap);
+
+          // Ultra-slim Shot & Camera line on screen (Action & SFX appear automatically when printed!)
+          if (!panel.isCover && (panel.shot || panel.camera || panel.action || panel.sfx)) {
+            const meta = document.createElement("div");
+            meta.className = "shot-meta";
+            meta.innerHTML = `
+              <div class="meta-tag"><span class="meta-key">Shot</span><span class="meta-val">#${String(panel.id).padStart(2, "0")} · ${panel.shot || ""}</span></div>
+              <div class="meta-tag"><span class="meta-key">Camera</span><span class="meta-val">${panel.camera || ""}</span></div>
+            `;
+            card.appendChild(meta);
+          }
+
+          stage.appendChild(card);
+        });
+
+        updatePager();
+        syncBgmForPanel(STORY_PANELS[currentIndex]);
+      }
+
+      prevBtn.addEventListener("click", () => goToPanel(currentIndex - 1));
+      nextBtn.addEventListener("click", () => goToPanel(currentIndex + 1));
+
+      document.addEventListener("keydown", (e) => {
+        if (scrollMode || editMode) return;
+        if (e.key === "ArrowRight") goToPanel(currentIndex + 1);
+        if (e.key === "ArrowLeft") goToPanel(currentIndex - 1);
+      });
+
+      function updateBgmUi() {
+        bgmIconSvg.innerHTML = bgmEnabled ? ICON_VOL_ON : ICON_VOL_OFF;
+        bgmToggleBtn.classList.toggle("active", bgmEnabled);
+      }
+
+      function tryStartBgm() {
+        if (!bgmEnabled) return;
+        const src = STORY_PANELS[currentIndex]?.bgm || "audio/bgm.mp3";
+        if (!bgmPlayer.getAttribute("src") || !bgmPlayer.src.endsWith(src)) {
+          bgmPlayer.src = src;
+        }
+        applyBgmVolume();
+        bgmPlayer.play().then(() => {
+          updateBgmUi();
+        }).catch(() => {
+          // Browser blocked autoplay until first click/key — unlock smoothly
+          const unlock = () => {
+            if (bgmEnabled && bgmPlayer.paused) {
+              applyBgmVolume();
+              bgmPlayer.play().catch(() => {});
+            }
+            window.removeEventListener("pointerdown", unlock);
+            window.removeEventListener("keydown", unlock);
+          };
+          window.addEventListener("pointerdown", unlock, { once: true });
+          window.addEventListener("keydown", unlock, { once: true });
+        });
+      }
+
+      bgmToggleBtn.addEventListener("click", () => {
+        bgmEnabled = !bgmEnabled;
+        updateBgmUi();
+        if (bgmEnabled) {
+          tryStartBgm();
+        } else {
+          bgmPlayer.pause();
+        }
+      });
+
+      bgmVolume.addEventListener("input", () => {
+        applyBgmVolume();
+      });
+
+      updateBgmUi();
+      // Music waits silently on the Front Cover and starts when flipping to Panel I
+
+      // Touch swipe navigation on mobile in Page mode
+      let touchStartX = 0;
+      let touchStartY = 0;
+      stage.addEventListener("touchstart", (e) => {
+        if (scrollMode || editMode || e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+      stage.addEventListener("touchend", (e) => {
+        if (scrollMode || editMode || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) goToPanel(currentIndex + 1);
+          else goToPanel(currentIndex - 1);
+        }
+      }, { passive: true });
+
+      // In Scroll mode, gently start BGM when the user scrolls past the Front Cover
+      window.addEventListener("scroll", () => {
+        if (!scrollMode || !bgmEnabled || !bgmPlayer.paused) return;
+        if (window.scrollY > window.innerHeight * 0.45) {
+          tryStartBgm();
+        }
+      }, { passive: true });
+
+      function setScrollMode(on) {
+        scrollMode = on;
+        document.body.classList.toggle("page-locked", !scrollMode);
+        stage.classList.toggle("page-mode", !scrollMode);
+        pager.classList.toggle("hidden", scrollMode);
+        pageModeOpt.classList.toggle("active", !scrollMode);
+        scrollModeOpt.classList.toggle("active", scrollMode);
+      }
+
+      pageModeOpt.addEventListener("click", () => setScrollMode(false));
+      scrollModeOpt.addEventListener("click", () => setScrollMode(true));
+
+      themeToggleBtn.addEventListener("click", () => {
+        const next = document.body.classList.contains("light-mode") ? "dark" : "light";
+        applyTheme(next);
+      });
+
+      function setEditMode() {}
+
+      // Quick-Jump Panel Picker (works in BOTH Page mode and Scroll mode!)
+      const jumpBtn = document.getElementById("jumpBtn");
+      const jumpBackdrop = document.getElementById("jumpBackdrop");
+      const jumpCloseBtn = document.getElementById("jumpCloseBtn");
+      const jumpGrid = document.getElementById("jumpGrid");
+
+      function openJumpMenu() {
+        jumpGrid.innerHTML = "";
+        let activeThumb = null;
+        STORY_PANELS.forEach((p, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "thumb-item" + (i === currentIndex ? " active" : "");
+
+          let badge = "";
+          if (p.isCover) {
+            badge = p.id === 0 ? "Cover" : "Back";
+          } else if (p.isSynopsis) {
+            badge = "Cast";
+          } else {
+            badge = String(p.id).padStart(2, "0");
+          }
+
+          if (p.isSynopsis) {
+            btn.innerHTML = `<div class="thumb-cast-placeholder">Cast</div><span class="thumb-num">${badge}</span>`;
+          } else {
+            const cls = (p.isCover || p.isColor) ? "thumb-img" : "thumb-img bw";
+            btn.innerHTML = `<img class="${cls}" src="${p.image}" loading="lazy" alt="${badge}"><span class="thumb-num">${badge}</span>`;
+          }
+
+          btn.addEventListener("click", () => {
+            closeJumpMenu();
+            goToPanel(i);
+            if (scrollMode) {
+              const target = stage.querySelector(`.panel-card[data-panel-idx="${i}"]`);
+              if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          });
+
+          if (i === currentIndex) activeThumb = btn;
+          jumpGrid.appendChild(btn);
+        });
+        jumpBackdrop.classList.remove("hidden");
+        if (activeThumb) {
+          requestAnimationFrame(() => activeThumb.scrollIntoView({ block: "center" }));
+        }
+      }
+
+      function closeJumpMenu() {
+        jumpBackdrop.classList.add("hidden");
+      }
+
+      jumpBtn.addEventListener("click", openJumpMenu);
+      pageIndicator.addEventListener("click", openJumpMenu);
+      jumpCloseBtn.addEventListener("click", closeJumpMenu);
+      jumpBackdrop.addEventListener("click", (e) => {
+        if (e.target === jumpBackdrop) closeJumpMenu();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !jumpBackdrop.classList.contains("hidden")) {
+          closeJumpMenu();
+        }
+      });
+
+      renderPanels();
+    })();
+  </script>
+
+
+</body></html>
